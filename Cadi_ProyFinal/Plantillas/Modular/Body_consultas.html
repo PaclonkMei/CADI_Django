@@ -1,0 +1,95 @@
+{% load static %}
+<div class="header">
+    <h1>Panel de Consultas - CADI</h1>
+</div>
+<div style="position: absolute; top: 80px; left: 100px; text-align: center;">
+  <a href="{% url 'reglas' %}" style="text-decoration: none;">
+    <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: block; margin-bottom: 30px;">
+      Reglamento de CADI
+    </button>
+  </a>
+  <a href="{% url 'consultas' %}" style="text-decoration: none;">
+    <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: block; margin-bottom: 30px;">
+      Consultas
+    </button>
+  </a>
+  <a href="{% url 'inicio' %}" style="text-decoration: none;">
+    <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: block; margin-bottom: 30px;">
+      Calendario
+    </button>
+  </a>
+  <a href="{% url 'perfil' %}" style="text-decoration: none;">
+    <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: block; margin-bottom: 30px;">
+      Perfil de Usuario
+    </button>
+  </a>
+</div>
+<div class="container">
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Reservación</th>
+                <th>Área de Trabajo</th>
+                <th>Equipo/Lugar</th>
+                <th>Cancelar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for res in reservaciones %}
+            <tr id="res-{{ res.id }}">
+                <td>{{ res.fecha }}</td>
+                <td>{{ res.hora }}</td>
+                <td>RES-{{ res.id }}</td>
+                <td>{{ res.area }}</td>
+                <td>{{ res.lugar_equipo }}</td>
+                <td><button class="cancelar-btn" data-id="{{ res.id }}">Cancelar</button></td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">No hay reservaciones registradas.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="resumen">
+        <h3>Información Personal de Reservaciones</h3>
+        <p><strong>Número de reservaciones:</strong> {{ reservaciones|length }}</p>
+        <p><strong>Asistencias:</strong> {{ usuario.asistencias }}</p>
+        <p><strong>Faltas:</strong> {{ usuario.faltas }}</p>
+    </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  document.querySelectorAll(".cancelar-btn").forEach(function(button){
+    button.addEventListener("click", function(){
+      const resId = this.getAttribute("data-id");
+      if(confirm("¿Está seguro de cancelar esta reservación?")){
+        fetch("{% url 'cancelar_reservacion' %}", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}"
+          },
+          body: JSON.stringify({ res_id: resId })
+        })
+        .then(response => response.json())
+        .then(data => {
+          if(data.success){
+            // Remover la fila de la tabla
+            const row = document.getElementById("res-" + resId);
+            if(row) row.remove();
+          } else {
+            alert(data.error);
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          alert("Error al cancelar la reservación.");
+        });
+      }
+    });
+  });
+});
+</script>

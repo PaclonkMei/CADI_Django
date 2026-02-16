@@ -1,0 +1,85 @@
+{% load static %}
+<div style="position: absolute; top: 80px; left: 100px; text-align: center;">
+    <a href="{% url 'reglas' %}" style="text-decoration: none;">
+        <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: block; margin-bottom: 30px;">
+            Reglamento de CADI
+        </button>
+    </a>
+    <a href="{% url 'consultas' %}" style="text-decoration: none;">
+        <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: block; margin-bottom: 30px;">
+            Consultas
+        </button>
+    </a>
+    <a href="{% url 'inicio' %}" style="text-decoration: none;">
+        <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: block; margin-bottom: 30px;">
+            Calendario
+        </button>
+    </a>
+    <a href="{% url 'perfil' %}" style="text-decoration: none;">
+        <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: block; margin-bottom: 30px;">
+            Perfil de Usuario
+        </button>
+    </a>
+</div>
+    <div style="position: absolute; top: 80px; right: 100px; text-align: center;">
+        <div style="margin-top: 40px; background-color: white; border-radius: 12px; box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1); width: 180px;">
+            <div style="background-color: #007bff; color: white; padding: 10px; border-top-left-radius: 12px; border-top-right-radius: 12px; font-weight: bold;">
+                Información
+            </div>
+            <div style="padding: 15px; color: black;">
+                <p style="margin: 5px 0;"><strong>Asistencias:</strong> {{ usuario.asistencias }}</p>
+                <p style="margin: 5px 0;"><strong>Faltas:</strong> {{ usuario.faltas }}</p>
+            </div>
+        </div>
+    </div>
+<div class="header">
+    <h1>CADI-Edificio</h1>
+</div>
+<!-- Fondo Oscuro para el Menú -->
+<div class="overlay" id="overlay"></div>
+<div class="container">
+    <div class="image-container">
+        <img src="{% static 'cadi.png' %}" alt="Edificio CADI" />
+    </div>
+    <div class="content">
+        <div class="info-section">
+            <h3>Datos</h3>
+            <p>Correo: politecnica@upslp.edu.mx</p>
+        </div>
+        <div class="info-section">
+            <h3>Descripción</h3>
+            <p>
+                Edificio que sirve para que los estudiantes pongan a prueba todos sus conocimientos adquiridos durante sus
+                sesiones de los diferentes idiomas que estudian.
+            </p>
+        </div>
+        <div class="info-section">
+            <h3>Institución</h3>
+            <p>Universidad Politécnica de San Luis Potosí</p>
+        </div>
+        <div class="info-section">
+            <h3>Reglas CADI</h3>
+            <ul class="rules-list">
+                <li>
+                    <i class="fas fa-info-circle"></i> Por semana solamente puedes tener 3 movimientos; pueden ser el mismo día o en
+                    diferentes días.
+                </li>
+                <li>
+                    <i class="fas fa-info-circle"></i> Para que tu visita se considere como asistencia, debes tener un registro de entrada y uno de salida.
+                    En caso de que tengas reservaciones en dos horas seguidas, tienes que registrar entrada y salida para cada una de ellas.
+                </li>
+                <li>
+                    <i class="fas fa-info-circle"></i> Tienes de tolerancia hasta el minuto 9 con 59 segundos de cada hora, para hacer tu registro
+                    de entrada.
+                </li>
+                <li>
+                    <i class="fas fa-info-circle"></i> Tu estancia mínima en CADI tiene que ser de 40 minutos a partir de la hora en que registres tu
+                    entrada (recuerda también cuentan los segundos).
+                </li>
+                <li>
+                    <i class="fas fa-info-circle"></i> El usuario podrá hacer uso de los lockers solamente durante su estancia en CADI.
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>

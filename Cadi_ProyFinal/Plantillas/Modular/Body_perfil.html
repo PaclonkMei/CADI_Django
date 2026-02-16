@@ -1,0 +1,86 @@
+{% load static %}
+<div class="container">
+    <div class="header">
+        <h1>Perfil</h1>
+    </div>
+    <div style="position: absolute; top: 80px; left: 100px; text-align: center;">
+        <a href="{% url 'reglas' %}" style="text-decoration: none;">
+            <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: block; margin-bottom: 30px;">
+                Reglamento de CADI
+            </button>
+        </a>
+        <a href="{% url 'reserva' %}" style="text-decoration: none;">
+            <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: block; margin-bottom: 30px;">
+                Consultas
+            </button>
+        </a>
+        <a href="{% url 'inicio' %}" style="text-decoration: none;">
+            <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: block; margin-bottom: 30px;">
+                Calendario
+            </button>
+        </a>
+        <a href="{% url 'perfil' %}" style="text-decoration: none;">
+            <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: block; margin-bottom: 30px;">
+                Perfil de Usuario
+            </button>
+        </a>
+    </div>
+    <!-- Botones en el lado derecho -->
+    <div style="position: absolute; top: 80px; right: 100px; text-align: center;">
+        <div style="margin-top: 40px; background-color: white; border-radius: 12px; box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1); width: 180px;">
+            <div style="background-color: #007bff; color: white; padding: 10px; border-top-left-radius: 12px; border-top-right-radius: 12px; font-weight: bold;">
+                Información
+            </div>
+            <div style="padding: 15px; color: black;">
+                <p style="margin: 5px 0;"><strong>Asistencias:</strong> {{ usuario.asistencias }}</p>
+                <p style="margin: 5px 0;"><strong>Faltas:</strong> {{ usuario.faltas }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="profile">
+        <img src="{% static 'estudianteLogo.jpg' %}" alt="Usuario">
+        <h2>Usuario: {{ usuario.nombre }}</h2>
+        <p>Matrícula: <span>{{ usuario.matricula }}</span></p>
+        <p>Asistencias totales: <span>{{ usuario.asistencias }}</span></p>
+        <p>Faltas: <span>{{ usuario.faltas }}</span></p>
+        <p>Reservaciones: <span>{{ usuario.reservas }}</span></p>
+    </div>
+
+    <!-- Contenedor del gráfico -->
+    <div style="margin-top: 40px; text-align: center;">
+        <h3>Progreso de Asistencias</h3>
+        <canvas id="asistenciasChart" width="400" height="200"></canvas>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const ctx = document.getElementById('asistenciasChart').getContext('2d');
+        const asistencias = {{ usuario.asistencias }};
+        const totalAsistencias = 10;
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Asistencias', 'Faltantes'],
+                datasets: [{
+                    label: 'Progreso de Asistencias',
+                    data: [asistencias, totalAsistencias - asistencias],
+                    backgroundColor: ['#007bff', '#ff4d4d'],
+                    borderColor: ['#0056b3', '#b32424'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: totalAsistencias
+                    }
+                }
+            }
+        });
+    });
+</script>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel de Administración CADI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f0f2f5;
+      color: #333;
+    }
+
+    .sidebar {
+      width: 220px;
+      background-color: #1e3a8a;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding-top: 20px;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 40px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .sidebar a {
+      color: white;
+      padding: 15px 20px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      font-size: 16px;
+      gap: 10px;
+      transition: background-color 0.2s;
+    }
+
+    .sidebar a:hover {
+      background-color: #3749a3;
+    }
+
+    .sidebar a i {
+      font-size: 18px;
+    }
+
+    .main {
+      margin-left: 220px;
+      padding: 30px;
+    }
+
+    .header {
+      background-color: #1e3a8a;
+      color: white;
+      padding: 20px 30px;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .cards {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background-color: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+      width: 250px;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      color: #1e3a8a;
+      font-size: 16px;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 18px;
+      color: #222;
+    }
+
+    .section {
+      background-color: white;
+      padding: 20px;
+      margin-top: 30px;
+      border-radius: 12px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    input, select, button {
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      width: 100%;
+      font-size: 14px;
+    }
+
+    button {
+      background-color: #1e3a8a;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #3749a3;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div class="sidebar">
+    <h2>ADMIN CADI</h2>
+    <a onclick="showSection('dashboard')"><i class="fas fa-home"></i> Dashboard</a>
+    <a onclick="showSection('usuarios')"><i class="fas fa-user"></i> Usuarios</a>   
+    <a onclick="showSection('reservas')"><i class="fas fa-calendar-alt"></i> Reservaciones</a>
+  </div>
+
+  <div class="main">
+    <div class="header">
+      Panel de Administración
+      <form method="post" action="{% url 'logout' %}" style="display: inline; float: right;">
+        {% csrf_token %}
+        <button type="submit" style="background-color: #1e3a8a; color: white; font-weight: bold; border: none; padding: 5px 10px; cursor: pointer;">
+          Cerrar Sesión
+        </button>
+      </form>
+    </div>
+
+    
+<div id="dashboard" class="section active">
+  <div class="cards" style="display: flex; justify-content: space-between; flex-wrap: wrap;">
+    <div class="card">
+      <h3>Usuarios registrados</h3>
+      <p>{{ total_usuarios }}</p> <!-- Mostrar la cantidad de usuarios registrados -->
+    </div>
+    <div class="card">
+      <h3>Reservaciones activas</h3>
+      <p>{{ total_reservas }}</p> <!-- Mostrar la cantidad de reservaciones activas -->
+    </div>
+    <div>
+      
+    </div>
+  </div>
+</div>
+
+
+    <div id="usuarios" class="section">
+      <button onclick="showSection('dashboard')">← Volver al Dashboard</button>
+      <h2>Gestión de Usuarios</h2>
+      <select id="accionSelect" onchange="toggleFields()">
+        <option value="">Tipo de acción</option>
+        <option value="alta">Alta</option>
+        <option value="baja">Baja</option>
+      </select>
+      
+      <div id="altaFields" style="display:none;">
+        <!-- Alta de alumnos -->
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="alta">
+          <input type="text" name="nombre_alta" placeholder="Nombre del Usuario" required>
+          <input type="text" name="clave_alta" placeholder="Clave del Usuario (Matrícula)" required>
+          <input type="password" name="contrasena_alta" placeholder="Contraseña del Usuario" required>
+          <button type="submit">Ejecutar Acción</button>
+        </form>
+      </div>
+      
+      <div id="bajaFields" style="display:none;">
+        <!-- Tabla de Usuarios -->
+        {% if usuarios %}
+          <table border="1" cellpadding="5" cellspacing="0" style="width: 100%; text-align: left; border-collapse: collapse;">
+            <thead>
+              <tr style="background-color: #1e3a8a; color: white;">
+                <th style="padding: 10px;">Matrícula</th>
+                <th style="padding: 10px;">Nombre</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for usuario in usuarios %}
+              <tr style="border-bottom: 1px solid #ccc;">
+                <td style="padding: 10px;">{{ usuario.matricula }}</td>
+                <td style="padding: 10px;">{{ usuario.nombre }}</td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="2" style="padding: 10px; text-align: center;">No hay usuarios disponibles.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p>No hay usuarios disponibles.</p>
+        {% endif %}
+        
+        <!-- Baja de alumnos -->
+        <form method="post" onsubmit="return confirm('¿Seguro que desea eliminar este usuario?');">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="baja">
+          <input type="text" name="matricula_baja" placeholder="Ingrese la matrícula a eliminar" style="margin-top: 10px; width: 100%; padding: 10px;" required>
+          <button type="submit" style="margin-top: 10px;">Ejecutar Acción</button>
+        </form>
+      </div>
+      
+    </div>
+
+    <div id="reservas" class="section">
+      <button onclick="showSection('dashboard')">← Volver al Dashboard</button>
+      <h2>Reservas en Curso</h2>
+      
+      <!-- Tabla de Reservaciones -->
+
+      {% if reservas %}
+        <table border="1" cellpadding="5" cellspacing="0" style="width: 100%; text-align: left; border-collapse: collapse;">
+          <thead>
+            <tr style="background-color: #1e3a8a; color: white;">
+              <th style="padding: 10px;">Matrícula</th>
+              <th style="padding: 10px;">Nombre</th>
+              <th style="padding: 10px;">Fecha</th>
+              <th style="padding: 10px;">Área</th>
+              <th style="padding: 10px;">Lugar/Equipo</th>
+              <th style="padding: 10px;">Hora</th>
+              <th style="padding: 10px;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for reserva in reservas %}
+            <tr style="border-bottom: 1px solid #ccc;">
+              <td style="padding: 10px;">{{ reserva.owner.matricula }}</td>
+              <td style="padding: 10px;">{{ reserva.owner.nombre }}</td>
+              <td style="padding: 10px;">{{ reserva.fecha }}</td>
+              <td style="padding: 10px;">{{ reserva.area }}</td>
+              <td style="padding: 10px;">{{ reserva.lugar_equipo }}</td>
+              <td style="padding: 10px;">{{ reserva.hora }}</td>
+              <td style="padding: 10px;">
+                <form method="post" style="display: inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="cumplida">
+                  <input type="hidden" name="reserva_id" value="{{ reserva.id }}">
+                  <button type="submit" style="background-color: green; color: white; border: none; padding: 5px 10px; cursor: pointer;">Cumplida</button>
+                </form>
+                <form method="post" style="display: inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="cancelar">
+                  <input type="hidden" name="reserva_id" value="{{ reserva.id }}">
+                  <button type="submit" style="background-color: red; color: white; border: none; padding: 5px 10px; cursor: pointer;">Cancelar</button>
+                </form>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7" style="padding: 10px; text-align: center;">No hay reservas disponibles.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>No hay reservas disponibles.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(section => {
+        section.classList.remove('active');
+      });
+      document.getElementById(id).classList.add('active');
+    }
+    function toggleFields() {
+      var accion = document.getElementById("accionSelect").value;
+      document.getElementById("altaFields").style.display = (accion === "alta") ? "block" : "none";
+      document.getElementById("bajaFields").style.display = (accion === "baja") ? "block" : "none";
+    }
+    function ejecutarAccion(){
+      alert("Acción ejecutada: " + document.getElementById("accionSelect").value);
+    }
+  </script>
+</body>
+</html>

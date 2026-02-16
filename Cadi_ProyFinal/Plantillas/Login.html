@@ -1,0 +1,68 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio de Sesión - CADI</title>
+    <link rel="stylesheet" href="{% static 'login.css' %}">
+</head>
+<body>
+    <div class="login-container">
+        {% include 'Modular/Body_login.html' %}
+        {# Mensajes adicionales (si se renderiza con error) #}
+        {% if error_message %}
+            <p class="error-message">{{ error_message }}</p>
+        {% endif %}
+        {% if pop_error %}
+            <script>
+                alert("{{ pop_error }}");
+            </script>
+        {% endif %}
+    </div>
+    <script>
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const matricula = document.getElementById("matricula").value.trim();
+        const password = document.getElementById("password").value.trim();
+        
+        if (!matricula) {
+            alert("Por favor, ingrese la matrícula.");
+            return;
+        }
+        if (!/^\d+$/.test(matricula)) {
+            alert("La matrícula debe contener sólo números.");
+            return;
+        }
+        if (!password) {
+            alert("Por favor, ingrese la contraseña.");
+            return;
+        }
+        
+        const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+        fetch("{% url 'login' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrfToken,
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({ matricula: matricula, password: password })
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log("Respuesta del servidor:", data);
+            if (data.success) {
+                window.location.href = data.redirect;
+            } else {
+                alert(data.error);
+            }
+        })
+        .catch(err => {
+            console.error("Error:", err);
+            alert("Ocurrió un error al procesar la solicitud.");
+        });
+    });
+    </script>
+</body>
+</html>

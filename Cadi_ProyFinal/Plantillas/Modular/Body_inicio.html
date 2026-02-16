@@ -1,0 +1,135 @@
+{% load static %}
+<div style="position: absolute; top: 80px; left: 100px; text-align: center;">
+  <a href="{% url 'reglas' %}" style="text-decoration: none;">
+    <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: block; margin-bottom: 30px;">
+      Reglamento de CADI
+    </button>
+  </a>
+  <a href="{% url 'consultas' %}" style="text-decoration: none;">
+    <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: block; margin-bottom: 30px;">
+      Consultas
+    </button>
+  </a>
+  <a href="{% url 'inicio' %}" style="text-decoration: none;">
+    <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: block; margin-bottom: 30px;">
+      Calendario
+    </button>
+  </a>
+  <a href="{% url 'perfil' %}" style="text-decoration: none;">
+    <button style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; display: block; margin-bottom: 30px;">
+      Perfil de Usuario
+    </button>
+  </a>
+</div>
+
+<div style="position: absolute; top: 80px; right: 100px; text-align: center;">
+  <div style="margin-top: 40px; background-color: white; border-radius: 12px; box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1); width: 180px;">
+    <div style="background-color: #007bff; color: white; padding: 10px; border-top-left-radius: 12px; border-top-right-radius: 12px; font-weight: bold;">
+      Información
+    </div>
+    <div style="padding: 15px; color: black;">
+      <p style="margin: 5px 0;"><strong>Asistencias:</strong> {{ usuario.asistencias }}</p>
+      <p style="margin: 5px 0;"><strong>Faltas:</strong> {{ usuario.faltas }}</p>
+    </div>
+  </div>
+</div>
+
+<form action="{% url 'inicio' %}" method="post">
+  {% csrf_token %}
+  <div class="container">
+    <div class="header" style="display: flex; justify-content: space-between; align-items: center;">
+      <div style="text-align: left; font-weight: bold;">
+        CADI-Citas
+      </div>
+      <div style="text-align: right;">
+        Usuario: {{ request.session.matricula }}
+      </div>
+    </div>
+
+    <!-- Fecha -->
+    <input type="hidden" name="fecha" id="fechaInput">
+    
+    <div class="calendar">
+      <div class="calendar-nav">
+        <button type="button" id="prevMonth">&lt;</button>
+        <span id="monthYear"></span>
+        <button type="button" id="nextMonth">&gt;</button>
+      </div>
+      <div class="days" id="calendarDays"></div>
+    </div>
+
+    <div class="controls">
+      <div class="field-container">
+        <label for="area">Área:</label>
+        <select id="area" name="area">
+          <option value="" disabled selected>Seleccione un área</option>
+          <option value="Zona de computadoras 1">Zona de computadoras 1</option>
+          <option value="Zona de computadoras 2">Zona de computadoras 2</option>
+          <option value="Zona de computadoras 3">Zona de computadoras 3</option>
+          <option value="Reading Area">Reading Area</option>
+          <option value="Speaking Area">Speaking Area</option>
+          <option value="Studying Area">Studying Area</option>
+        </select>
+      </div>
+
+      <div class="field-container" id="lugar-container" style="display: none;">
+        <label for="lugar">Lugar:</label>
+        <select id="lugar" name="lugar">
+          <option value="" disabled selected>Seleccione un lugar</option>
+          <!-- Opciones de lugar -->
+          {% for i in "1234" %}
+            {% for j in "1234" %}
+              <option value="M{{ i }} - Lugar {{ j }}">Mesa {{ i }} - Lugar {{ j }}</option>
+            {% endfor %}
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field-container" id="equipo-container" style="display: none;">
+        <label for="equipo">Equipo:</label>
+        <select id="equipo" name="equipo">
+          <option value="" disabled selected>Seleccione un equipo</option>
+          <option value="PC-01">PC-01</option>
+          <option value="PC-02">PC-02</option>
+          <option value="PC-03">PC-03</option>
+          <option value="PC-04">PC-04</option>
+          <option value="PC-05">PC-05</option>
+          <option value="PC-06">PC-06</option>
+          <option value="PC-07">PC-07</option>
+          <option value="PC-08">PC-08</option>
+          <option value="PC-09">PC-09</option>
+          <option value="PC-10">PC-10</option>
+          <option value="PC-11">PC-11</option>
+          <option value="PC-12">PC-12</option>
+          <option value="PC-13">PC-13</option>
+          <option value="PC-14">PC-14</option>
+          <option value="PC-15">PC-15</option>
+          <option value="PC-16">PC-16</option>
+          <option value="PC-17">PC-17</option>
+          <option value="PC-18">PC-18</option>
+          <option value="PC-19">PC-19</option>
+          <option value="PC-20">PC-20</option>
+        </select>
+      </div>
+
+      <!-- Hora seleccionada -->
+      <input type="hidden" name="hora" id="horaInput">
+
+      <div class="time-slots" id="timeSlots"></div>
+
+      <button class="btn" id="realizarCita" type="button">Realizar cita</button>
+      <button class="back-btn" id="regresar" type="button">Salir de la sesión</button>
+    </div>
+  </div>
+</form>
+
+<!-- Modal -->
+<div class="modal" id="modalConfirmacion">
+  <div class="modal-content">
+    <p id="confirmationText"></p>
+    <button class="btn" id="confirmarCita">Confirmar Cita</button>
+    <button class="back-btn" id="cerrarModal">Cancelar</button>
+  </div>
+</div>
+<!-- Se remueve el bloque de scripts original para moverlo al main -->
+{# ...script block eliminado ... #}

@@ -1,0 +1,370 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CADI-Citas</title>
+  <link rel="stylesheet" href="{% static 'inicio.css' %}">
+</head>
+
+<body>
+  {% include 'Modular/Body_inicio.html' %}
+
+  {% if messages %}
+  <div id="djangoAlert">
+    {% for message in messages %}
+      <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Se mueve el contenedor de alerta aquí para estar disponible en el script -->
+  <div id="jsAlert" style="display:none;"></div>
+
+  <script>
+    // Ahora al buscar el elemento, este existe
+    const jsAlert = document.getElementById("jsAlert");
+
+    function showAlert(message, type = "error") {
+      jsAlert.textContent = message;
+      jsAlert.className = `alert ${type === "success" ? "success" : ""}`;
+      jsAlert.style.display = "block";
+      setTimeout(() => {
+        jsAlert.style.display = "none";
+      }, 3000);
+    }
+
+    const calendarDays = document.getElementById("calendarDays");
+    const monthYear = document.getElementById("monthYear");
+    const prevMonth = document.getElementById("prevMonth");
+    const nextMonth = document.getElementById("nextMonth");
+    const timeSlotsContainer = document.getElementById("timeSlots");
+    const realizarCitaButton = document.getElementById("realizarCita");
+    const areaSelect = document.getElementById("area");
+    const regresarButton = document.getElementById("regresar");
+    const modalConfirmacion = document.getElementById("modalConfirmacion");
+    const confirmationText = document.getElementById("confirmationText");
+    const confirmarCitaButton = document.getElementById("confirmarCita");
+    const cerrarModalButton = document.getElementById("cerrarModal");
+
+    let currentDate = new Date();
+    let selectedDay = null;
+    let selectedHour = null;
+
+    function generateCalendar(date) {
+      calendarDays.innerHTML = "";
+      const year = date.getFullYear();
+      const month = date.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      monthYear.textContent = date.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+      
+      // Definir meses de vacaciones: Enero (0), Junio (5), Julio (6), Diciembre (11)
+      const vacationMonths = [0, 5, 6, 11];
+      const isVacation = vacationMonths.includes(month);
+      
+      // Renderizar nombres de los días
+      const dayNames = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+      dayNames.forEach(name => {
+        const dayNameElem = document.createElement("div");
+        dayNameElem.classList.add("day-name");
+        dayNameElem.textContent = name;
+        calendarDays.appendChild(dayNameElem);
+      });
+      
+      // Calcular offset para el primer día (lunes como primer columna)
+      let firstDay = new Date(year, month, 1);
+      let offset = (firstDay.getDay() + 6) % 7;
+      for (let i = 0; i < offset; i++) {
+        let emptyDay = document.createElement("div");
+        emptyDay.classList.add("day", "empty");
+        calendarDays.appendChild(emptyDay);
+      }
+      
+      // Establecer "today" sin tiempo
+      let today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      // Si es mes de vacaciones, marcar todos los días como deshabilitados
+      for (let i = 1; i <= daysInMonth; i++) {
+        const dayCell = document.createElement("div");
+        dayCell.classList.add("day");
+        dayCell.textContent = i;
+        const dayDate = new Date(year, month, i);
+        if (isVacation) {
+          dayCell.classList.add("disabled");
+        } else {
+          if (dayDate < today || dayDate.getDay() === 0) {
+            dayCell.classList.add("disabled");
+          }
+          dayCell.addEventListener("click", () => {
+            // Validaciones al hacer click
+            let now = new Date(); now.setHours(0,0,0,0);
+            if (dayDate < now) {
+              showAlert("No se permiten citas en días pasados.");
+              return;
+            }
+            if (dayDate.getDay() === 0) {
+              showAlert("CADI no abre los domingos.");
+              return;
+            }
+            // Marcar día seleccionado
+            document.querySelectorAll(".day.selected").forEach(el => el.classList.remove("selected"));
+            dayCell.classList.add("selected");
+            selectedDay = i;
+            document.getElementById("fechaInput").value = dayDate.toISOString().split("T")[0];
+            // Llamar a updateDropdowns() al seleccionar el día
+            updateDropdowns();
+            generateTimeSlotsForDay(dayDate);
+          });
+        }
+        calendarDays.appendChild(dayCell);
+      }
+      
+      // Si es mes de vacaciones, mostrar sólo una alerta informativa
+      if (isVacation) {
+        showAlert("CADI no funciona durante vacaciones", "error");
+      }
+    }
+
+    function generateTimeSlotsForDay(dayDate) {
+      timeSlotsContainer.innerHTML = "";
+      const startHour = 7;
+      // Si es sábado (getDay()===6), limitar los horarios de 7 hasta 11; en otros días, hasta 20 (8 PM)
+      let endHour = (dayDate.getDay() === 6) ? 11 : 20;
+      for (let hour = startHour; hour <= endHour; hour++) {
+        const slot = document.createElement("div");
+        let formattedHour = "";
+        if (hour < 12) {
+          formattedHour = `${hour}:00 AM`;
+        } else if (hour === 12) {
+          formattedHour = `${hour}:00 PM`;
+        } else {
+          formattedHour = `${hour - 12}:00 PM`;
+        }
+        slot.textContent = formattedHour;
+        slot.classList.add("time-slot");
+        slot.addEventListener("click", () => {
+          document.querySelectorAll(".time-slot.selected").forEach(s => s.classList.remove("selected"));
+          slot.classList.add("selected");
+          selectedHour = formattedHour;
+          // Actualizar el input oculto de hora y llamar a updateDropdowns()
+          document.getElementById("horaInput").value = formattedHour;
+          updateDropdowns();
+        });
+        timeSlotsContainer.appendChild(slot);
+      }
+    }
+
+    // Función auxiliar para obtener la fecha local en formato YYYY-MM-DD
+    function getLocalDateString(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    realizarCitaButton.addEventListener("click", () => {
+      const area = areaSelect.value;
+      if (!selectedDay) {
+          showAlert("Por favor, seleccione un día del calendario.");
+          return;
+      }
+      if (!area) {
+          showAlert("Por favor, seleccione un Área.");
+          return;
+      }
+      if (!selectedHour) {
+          showAlert("Por favor, seleccione un horario.");
+          return;
+      }
+      
+      // Nueva validación: Si la fecha es hoy, asegurar que la hora seleccionada sea en el futuro
+      const fecha = document.getElementById("fechaInput").value;
+      const now = new Date();
+      // Convertir la fecha usando 'T00:00:00' para obtener la misma zona local
+      let selectedDateTime = new Date(fecha + 'T00:00:00'); 
+      const timeParts = selectedHour.split(" ");
+      let [hour, minute] = timeParts[0].split(":").map(Number);
+      if (timeParts[1] === "PM" && hour !== 12) { hour += 12; }
+      if (timeParts[1] === "AM" && hour === 12) { hour = 0; }
+      selectedDateTime.setHours(hour, minute, 0, 0);
+      if (fecha === getLocalDateString(now) && selectedDateTime <= now) {
+          showAlert("No se permite seleccionar una hora pasada para el día de hoy.", "error");
+          return;
+      }
+      
+      // Validación adicional según el área
+      if (area === "Reading Area" || area === "Speaking Area" || area === "Studying Area") {
+          const lugarValue = document.getElementById("lugar").value.trim();
+          if (!lugarValue) {
+              showAlert("Por favor, seleccione un lugar.");
+              return;
+          }
+      } else if (area === "Zona de computadoras 1" || area === "Zona de computadoras 2" || area === "Zona de computadoras 3") {
+          const equipoValue = document.getElementById("equipo").value.trim();
+          if (!equipoValue) {
+              showAlert("Por favor, seleccione un equipo.");
+              return;
+          }
+      }
+      document.getElementById("horaInput").value = selectedHour;
+      let detail = "";
+      if (area === "Reading Area" || area === "Speaking Area" || area === "Studying Area") {
+          detail = "Lugar: " + document.getElementById("lugar").value;
+      } else if (area === "Zona de computadoras 1" || area === "Zona de computadoras 2" || area === "Zona de computadoras 3") {
+          detail = "Equipo: " + document.getElementById("equipo").value;
+      }
+      
+      confirmationText.textContent = `Confirmación de cita: ${selectedDay} de ${monthYear.textContent}, Área: ${area}, ${detail}, Hora: ${selectedHour}`;
+      modalConfirmacion.style.display = "flex";
+    });
+
+    confirmarCitaButton.addEventListener("click", function() {
+      // Construir datos de la reservación
+      const fecha = document.getElementById("fechaInput").value; 
+      const area = document.getElementById("area").value;
+      let lugar_equipo = "";
+      if (area.toLowerCase().includes("computadoras")) {
+        lugar_equipo = document.getElementById("equipo").value;
+      } else {
+        lugar_equipo = document.getElementById("lugar").value;
+      }
+      const hora = document.getElementById("horaInput").value;
+      const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+
+      fetch("{% url 'reserva' %}", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": csrfToken,
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          fecha: fecha,
+          area: area,
+          lugar_equipo: lugar_equipo,
+          hora: hora
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        console.log("Respuesta de reservacion:", data);
+        if (data.success) {
+          showAlert("¡Cita confirmada con éxito!", "success");
+          modalConfirmacion.style.display = "none";
+          // Eliminar la opción seleccionada del desplegable correspondiente
+          if (area.toLowerCase().includes("computadoras")) {
+            const equipoSelect = document.getElementById("equipo");
+            for (let i = 0; i < equipoSelect.options.length; i++) {
+              if (equipoSelect.options[i].value === lugar_equipo) {
+                equipoSelect.remove(i);
+                break;
+              }
+            }
+          } else {
+            const lugarSelect = document.getElementById("lugar");
+            for (let i = 0; i < lugarSelect.options.length; i++) {
+              if (lugarSelect.options[i].value === lugar_equipo) {
+                lugarSelect.remove(i);
+                break;
+              }
+            }
+          }
+        } else {
+          showAlert(data.error, "error");
+        }
+      })
+      .catch(err => {
+        console.error("Error en reservacion:", err);
+        showAlert("Ocurrió un error al registrar la cita.", "error");
+      });
+    });
+
+    cerrarModalButton.addEventListener("click", () => {
+      modalConfirmacion.style.display = "none";
+    });
+
+    prevMonth.addEventListener("click", () => {
+      currentDate.setMonth(currentDate.getMonth() - 1);
+      generateCalendar(currentDate);
+    });
+
+    nextMonth.addEventListener("click", () => {
+      currentDate.setMonth(currentDate.getMonth() + 1);
+      generateCalendar(currentDate);
+    });
+
+    regresarButton.addEventListener("click", () => {
+      window.location.href = "/login/"; // ahora redirige a la ruta relativa de login
+    });
+
+    generateCalendar(currentDate);
+
+    // Nueva función para actualizar las opciones disponibles y mostrar los selects solo si todos los campos están llenos
+    function updateDropdowns() {
+      const area = document.getElementById("area").value;
+      const fecha = document.getElementById("fechaInput").value;
+      const hora = document.getElementById("horaInput").value;
+      const lugarContainer = document.getElementById("lugar-container");
+      const equipoContainer = document.getElementById("equipo-container");
+
+      // Ocultar ambos contenedores por defecto
+      lugarContainer.style.display = "none";
+      equipoContainer.style.display = "none";
+
+      // Solo mostrar el select correspondiente si los tres campos están llenos
+      if (!area || !fecha || !hora) {
+        return;
+      }
+
+      fetch(`/opciones/?area=${encodeURIComponent(area)}&fecha=${fecha}&hora=${encodeURIComponent(hora)}`, {
+        headers: { "Accept": "application/json" }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          if (data.disponibles.length === 0) {
+            showAlert("Lo sentimos, ya no hay lugares disponibles para esta fecha y hora", "error");
+            return;
+          }
+          if (area.toLowerCase().includes("computadoras")) {
+            const equipoSelect = document.getElementById("equipo");
+            equipoSelect.innerHTML = '<option value="" disabled selected>Seleccione un equipo</option>';
+            data.disponibles.forEach(opt => {
+              const option = document.createElement("option");
+              option.value = opt;
+              option.textContent = opt;
+              equipoSelect.appendChild(option);
+            });
+            equipoContainer.style.display = "flex";
+          } else {
+            const lugarSelect = document.getElementById("lugar");
+            lugarSelect.innerHTML = '<option value="" disabled selected>Seleccione un lugar</option>';
+            data.disponibles.forEach(opt => {
+              const option = document.createElement("option");
+              option.value = opt;
+              option.textContent = opt;
+              lugarSelect.appendChild(option);
+            });
+            lugarContainer.style.display = "flex";
+          }
+        }
+      })
+      .catch(err => {
+        console.error("Error al actualizar opciones:", err);
+      });
+    }
+
+    // Eliminar cualquier listener que muestre/oculte los selects solo por área
+    // y dejar solo estos listeners:
+    document.getElementById("area").addEventListener("change", updateDropdowns);
+    document.getElementById("fechaInput").addEventListener("change", updateDropdowns);
+    document.getElementById("horaInput").addEventListener("change", updateDropdowns);
+  </script>
+</body>
+
+</html>

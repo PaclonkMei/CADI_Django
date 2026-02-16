@@ -1,0 +1,34 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CADI-Edificio</title>
+    <link rel="stylesheet" href="{% static 'reglas.css' %}" />
+  </head>
+  <body>
+    {% include 'Modular/Body_reglas.html' %}
+    <script>
+      const menuIcon = document.getElementById("menuIcon");
+      const menu = document.getElementById("menu");
+      const overlay = document.getElementById("overlay");
+      const menuClose = document.getElementById("menuClose");
+
+      menuIcon.addEventListener("click", () => {
+        menu.classList.add("active");
+        overlay.classList.add("active");
+      });
+
+      menuClose.addEventListener("click", () => {
+        menu.classList.remove("active");
+        overlay.classList.remove("active");
+      });
+
+      overlay.addEventListener("click", () => {
+        menu.classList.remove("active");
+        overlay.classList.remove("active");
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,124 @@
+body {
+  font-family: 'Arial', sans-serif;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #007bff, #0056b3);
+  color: white;
+}
+
+.login-container {
+  background-color: white;
+  color: #333;
+  width: 100%;
+  max-width: 400px;
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  transform: scale(0.9);
+  animation: scaleUp 1s ease-in-out forwards;
+}
+
+.login-container img {
+  max-width: 200px;
+  margin: 20px auto;
+  animation: fadeIn 1s ease-in-out forwards;
+}
+
+h2 {
+  margin-bottom: 30px;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.form-group {
+  margin-bottom: 30px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.form-group label {
+  font-size: 18px;
+  font-weight: 500;
+  color: #555;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.form-group input {
+  width: 100%;
+  max-width: 320px;
+  padding: 15px 20px;
+  font-size: 18px;
+  font-family: 'Arial', sans-serif;
+  font-weight: 500;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+  text-align: center;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+.form-group input:hover {
+  background-color: #eaeaea;
+}
+
+.form-group input:focus {
+  background-color: #ffffff;
+  border-color: #007bff;
+  box-shadow: 0 0 12px rgba(0, 123, 255, 0.5);
+  transform: scale(1.02);
+}
+
+.btn {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 15px 20px;
+  font-size: 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  width: 100%;
+  max-width: 320px;
+  transition: all 0.3s ease;
+}
+
+.btn:hover {
+  background-color: #0056b3;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.error-message {
+  color: red;
+  font-size: 14px;
+  display: none;
+  margin-top: 10px;
+}
+
+/* Animations */
+@keyframes scaleUp {
+  from {
+    transform: scale(0.9);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

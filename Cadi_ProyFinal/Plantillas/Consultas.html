@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Panel de Consultas - CADI</title>
+  <link rel="stylesheet" href="{% static 'reservaciones.css' %}" />
+</head>
+<body>
+  {% include 'Modular/Body_consultas.html' %}
+  <script>
+    document.addEventListener("DOMContentLoaded", function(){
+      document.querySelectorAll(".cancelar-btn").forEach(function(button){
+        button.addEventListener("click", function(){
+          const resId = this.getAttribute("data-id");
+          if(confirm("¿Está seguro de cancelar esta reservación?")){
+            fetch("{% url 'cancelar_reservacion' %}", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token }}"
+              },
+              body: JSON.stringify({ res_id: resId })
+            })
+            .then(response => response.json())
+            .then(data => {
+              if(data.success){
+                const row = document.getElementById("res-" + resId);
+                if(row) row.remove();
+              } else {
+                alert(data.error);
+              }
+            })
+            .catch(err => {
+              console.error(err);
+              alert("Error al cancelar la reservación.");
+            });
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
